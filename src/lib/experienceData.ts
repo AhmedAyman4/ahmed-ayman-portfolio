@@ -103,8 +103,17 @@ export const experiences: Experience[] = [
     logo: "/images/company_logos/Arcsen_logo.jpeg",
     roles: [
       {
+        role: "Associate Solutions Engineer",
+        period: "Nov 2026 - Present",
+        type: "fulltime",
+        description: [
+          "Develop Salesforce solutions with Apex, Flows and Lightning Web Components.",
+          "Build MuleSoft APIs and integrations that connect Salesforce with external systems.",
+        ],
+      },
+      {
         role: "Associate Analyst",
-        period: "Aug 2026 - Present",
+        period: "Aug 2026 - Nov 2026",
         type: "parttime",
         description: [
           "Focus on business analysis, process optimization, and system integration.",

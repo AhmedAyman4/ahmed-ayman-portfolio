@@ -55,16 +55,8 @@ const experienceTypeLabels: Record<string, string> = {
 export function ExperienceTimeline() {
   const isMobile = useIsMobile();
 
-  // Track expanded state for multi-role promotions (latest role expanded by default)
-  const [expandedRoles, setExpandedRoles] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    experiences.forEach((exp) => {
-      if (exp.roles && exp.roles.length > 0) {
-        initial[`${exp.id}-0`] = true;
-      }
-    });
-    return initial;
-  });
+  // Track expanded state for multi-role promotions (all roles collapsed by default)
+  const [expandedRoles, setExpandedRoles] = useState<Record<string, boolean>>({});
 
   const toggleRole = (roleKey: string) => {
     setExpandedRoles((prev) => ({

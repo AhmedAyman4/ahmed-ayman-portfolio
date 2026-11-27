@@ -42,15 +42,18 @@ interface ProjectLinkProps {
   href?: string;
   children: React.ReactNode;
   className: string;
+  label?: string;
 }
 
-const ProjectLink = ({ href, children, className }: ProjectLinkProps) =>
+const ProjectLink = ({ href, children, className, label }: ProjectLinkProps) =>
   href?.trim() ? (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       className={className}
+      aria-label={label}
+      title={label}
     >
       {children}
     </a>
@@ -60,18 +63,25 @@ const ProjectLink = ({ href, children, className }: ProjectLinkProps) =>
 // Carousel Components
 // ============================================================================
 
-const TechBadges = ({ tech }: { tech: string[] }) => {
-  const duplicatedTech = [...tech, ...tech, ...tech, ...tech];
+const MAX_VISIBLE_TECH = 4;
+const AUTOPLAY_DELAY_MS = 15000;
+
+const TechTags = ({ tech }: { tech: string[] }) => {
+  const visible = tech.slice(0, MAX_VISIBLE_TECH);
+  const hidden = tech.slice(MAX_VISIBLE_TECH);
 
   return (
-    <div className="carousel-tech-marquee-wrapper">
-      <div className="carousel-tech-marquee-content">
-        {duplicatedTech.map((t, i) => (
-          <div key={`${t}-${i}`} className="carousel-tech-badge">
-            {t}
-          </div>
-        ))}
-      </div>
+    <div className="carousel-tech-list">
+      {visible.map((t) => (
+        <span key={t} className="carousel-tech-badge">
+          {t}
+        </span>
+      ))}
+      {hidden.length > 0 && (
+        <span className="carousel-tech-badge carousel-tech-more" title={hidden.join(", ")}>
+          +{hidden.length}
+        </span>
+      )}
     </div>
   );
 };
@@ -91,14 +101,10 @@ const ProjectCarouselItem = ({
   isPlayingAudio,
   onToggleAudio,
 }: ProjectCarouselItemProps) => (
-  <div className="group carousel-item">
-    <div className="carousel-border">
-      <div className="carousel-border-inner" />
-    </div>
-
+  <div className={`group carousel-item ${isActive ? "is-active" : ""}`}>
     {/* Click blocker/scroll trigger overlay for inactive slides */}
     {!isActive && (
-      <div className="absolute inset-0 bg-black/5 dark:bg-transparent z-30 cursor-pointer rounded-2xl" />
+      <div className="absolute inset-0 bg-black/5 dark:bg-transparent z-30 cursor-pointer rounded-3xl" />
     )}
 
     <div className="carousel-image-container">
@@ -117,7 +123,7 @@ const ProjectCarouselItem = ({
         <h3 className="carousel-title">{project.title}</h3>
         <p className="carousel-description">{project.description}</p>
         <div className="carousel-footer">
-          <TechBadges tech={project.tech} />
+          <TechTags tech={project.tech} />
           <div className="carousel-links">
             {project.audioUrl && (
               <button
@@ -169,10 +175,14 @@ const ProjectCarouselItem = ({
 const BACKGROUND_MUSIC_PATH = "/audios/Olexandr Ignatov - Echoes.mp3";
 
 const ProjectsCarousel = ({ projects }: { projects: Project[] }) => {
-  const plugin = useRef(Autoplay({ delay: 15000, stopOnInteraction: true, playOnInit: false }));
+  const plugin = useRef(Autoplay({ delay: AUTOPLAY_DELAY_MS, stopOnInteraction: true, playOnInit: false }));
   const containerRef = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
+
+  // Autoplay timer state drives the progress fill in the active indicator
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerKey, setTimerKey] = useState(0);
 
   const [playingAudioUrl, setPlayingAudioUrl] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -240,6 +250,24 @@ const ProjectsCarousel = ({ projects }: { projects: Project[] }) => {
       stopAllAudio();
     });
   }, [api, stopAllAudio]);
+
+  useEffect(() => {
+    if (!api) return;
+
+    const onTimerSet = () => {
+      setTimerRunning(true);
+      setTimerKey((k) => k + 1);
+    };
+    const onTimerStopped = () => setTimerRunning(false);
+
+    api.on("autoplay:timerset", onTimerSet);
+    api.on("autoplay:timerstopped", onTimerStopped);
+
+    return () => {
+      api.off("autoplay:timerset", onTimerSet);
+      api.off("autoplay:timerstopped", onTimerStopped);
+    };
+  }, [api]);
 
   useEffect(() => {
     if (!api) return;
@@ -477,18 +505,28 @@ const ProjectsCarousel = ({ projects }: { projects: Project[] }) => {
         </div>
       </Carousel>
 
-      {/* Dashed line tracking indicators */}
+      {/* Slide indicators; the active one fills up while autoplay counts down */}
       <div className="carousel-indicators">
-        {projects.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => api?.scrollTo(index)}
-            className={`carousel-indicator ${
-              index === current ? "active" : "inactive"
-            }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
+        {projects.map((_, index) => {
+          const isActive = index === current;
+          return (
+            <button
+              key={index}
+              onClick={() => api?.scrollTo(index)}
+              className={`carousel-indicator ${isActive ? "active" : "inactive"}`}
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={isActive ? "true" : undefined}
+            >
+              {isActive && (
+                <span
+                  key={timerRunning ? `run-${timerKey}` : "idle"}
+                  className={`carousel-indicator-fill ${timerRunning ? "is-running" : ""}`}
+                  style={timerRunning ? { animationDuration: `${AUTOPLAY_DELAY_MS}ms` } : undefined}
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -498,60 +536,64 @@ const ProjectsCarousel = ({ projects }: { projects: Project[] }) => {
 // Project Card Component
 // ============================================================================
 
-const ProjectCard = ({ project }: { project: Project }) => (
-  <Card className="project-card group">
-    {/* Project Image - Visible only on mobile */}
-    <div className="project-card-image-container md:hidden">
-      <Image
-        src={project.image}
-        alt={project.title}
-        width={400}
-        height={250}
-        className="project-card-image"
-        sizes="(max-width: 768px) 90vw, 400px"
-      />
-      <div className="project-card-image-overlay" />
-    </div>
+export const ProjectCard = ({ project }: { project: Project }) => {
+  const visibleTech = project.tech.slice(0, MAX_VISIBLE_TECH);
+  const hiddenTech = project.tech.slice(MAX_VISIBLE_TECH);
 
-    <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/[0.02] dark:group-hover:bg-white/[0.04] transition-colors duration-300 pointer-events-none z-10" />
-    <CardHeader className="relative pb-2 z-20">
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex items-center gap-3">
-          <FolderGit2 className="h-5 w-5 text-blue-600 dark:text-[#4de9d2] group-hover:brightness-[1.1] group-hover:text-primary dark:group-hover:text-[#4de9d2] group-hover:scale-[1.1] transition-all duration-200" />
-          <CardTitle className="project-card-title md:hidden mb-0">
-            {project.title}
-          </CardTitle>
-        </div>
-        <div className="flex items-center space-x-3">
-          <ProjectLink href={project.repoLink} className="project-card-link">
-            <GitHubIcon sx={{ fontSize: '1.25rem' }} className="-translate-y-[1px] text-gray-700 dark:text-gray-300" />
-          </ProjectLink>
-          <ProjectLink href={project.demoLink} className="project-card-link">
-            <FolderUp className="h-5 w-5 text-gray-700 dark:text-gray-300" />
-          </ProjectLink>
-        </div>
+  return (
+    <Card className="project-card group rounded-3xl border-black/[0.06] dark:border-white/[0.08] shadow-none">
+      {/* Project Image - Visible only on mobile */}
+      <div className="project-card-image-container md:hidden">
+        <Image
+          src={project.image}
+          alt={project.title}
+          width={400}
+          height={250}
+          className="project-card-image"
+          sizes="(max-width: 768px) 90vw, 400px"
+        />
+        <div className="project-card-image-overlay" />
       </div>
-      <CardTitle className="project-card-title hidden md:block">
-        {project.title}
-      </CardTitle>
-    </CardHeader>
-    <CardContent className="relative flex-1 pb-4 z-20">
-      <CardDescription className="project-card-description">
-        {project.description}
-      </CardDescription>
-    </CardContent>
-    <CardFooter className="relative z-20">
-      <div className="flex flex-wrap gap-2">
-        {project.tech.map((tech, i) => (
-          <span key={tech} className="project-card-tech-item">
-            {tech}
-            {i < project.tech.length - 1 && <span className="ml-2">•</span>}
-          </span>
-        ))}
-      </div>
-    </CardFooter>
-  </Card>
-);
+
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between mb-3">
+          <FolderGit2 className="project-folder-icon" />
+          <div className="project-card-links">
+            <ProjectLink href={project.repoLink} className="project-card-link" label="View code on GitHub">
+              <GitHubIcon sx={{ fontSize: "1.1rem" }} />
+            </ProjectLink>
+            <ProjectLink href={project.demoLink} className="project-card-link" label="Open live demo">
+              <FolderUp className="h-[1.1rem] w-[1.1rem]" />
+            </ProjectLink>
+          </div>
+        </div>
+        <CardTitle className="project-card-title">{project.title}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex-1 pb-5">
+        <CardDescription className="project-card-description">
+          {project.description}
+        </CardDescription>
+      </CardContent>
+      <CardFooter>
+        <div className="project-card-tech">
+          {visibleTech.map((tech) => (
+            <span key={tech} className="project-card-tech-item">
+              {tech}
+            </span>
+          ))}
+          {hiddenTech.length > 0 && (
+            <span
+              className="project-card-tech-item project-card-tech-more"
+              title={hiddenTech.join(", ")}
+            >
+              +{hiddenTech.length}
+            </span>
+          )}
+        </div>
+      </CardFooter>
+    </Card>
+  );
+};
 
 // ============================================================================
 // Projects Grid

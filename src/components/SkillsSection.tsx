@@ -7,9 +7,10 @@ import {
   SiPython, SiNumpy, SiPandas, SiScikitlearn, SiTensorflow, 
   SiPytorch, SiDocker, SiGit, SiGithub, 
   SiNextdotjs, SiHtml5, SiCss3, SiJavascript, 
-  SiTypescript, SiPostgresql, SiLangchain, SiMysql, SiApachespark
+  SiTypescript, SiPostgresql, SiLangchain, SiMysql, SiApachespark,
+  SiSalesforce, SiMulesoft, SiPostman, SiGithubactions
 } from "react-icons/si";
-import { LucideIcon, BarChart, Brain, Database, Cpu, Globe, Layout, Code2 } from "lucide-react";
+import { LucideIcon, BarChart, Brain, Database, Cpu, Globe, Layout, Code2, Workflow, Network, Shuffle } from "lucide-react";
 
 interface Skill {
   name: string;
@@ -17,6 +18,15 @@ interface Skill {
 }
 
 const skills: Skill[] = [
+  { name: "Salesforce", icon: SiSalesforce },
+  { name: "Apex", icon: Code2 },
+  { name: "Lightning Web Components (LWC)", icon: Layout },
+  { name: "Salesforce Flows", icon: Workflow },
+  { name: "MuleSoft", icon: SiMulesoft },
+  { name: "Anypoint Platform", icon: Network },
+  { name: "DataWeave", icon: Shuffle },
+  { name: "REST APIs", icon: Globe },
+  { name: "Postman", icon: SiPostman },
   { name: "SQL", icon: Database },
   { name: "Python", icon: SiPython },
   { name: "NumPy", icon: SiNumpy },
@@ -30,6 +40,7 @@ const skills: Skill[] = [
   { name: "Docker", icon: SiDocker },
   { name: "Git", icon: SiGit },
   { name: "GitHub", icon: SiGithub },
+  { name: "GitHub Actions", icon: SiGithubactions },
   { name: "Tableau", icon: BarChart },
   { name: "Power BI", icon: BarChart },
   { name: "Next.js", icon: SiNextdotjs },

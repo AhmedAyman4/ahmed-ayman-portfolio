@@ -7,27 +7,71 @@ interface ContactFormProps {
   onSuccess?: () => void;
 }
 
+type FieldName = "name" | "email" | "subject" | "message";
+type FormData = Record<FieldName, string>;
+
+const MESSAGE_MAX_LENGTH = 2000;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMPTY_FORM: FormData = { name: "", email: "", subject: "", message: "" };
+
+// Returns the problem with a field's value, or an empty string when it's fine
+const validateField = (field: FieldName, value: string): string => {
+  const trimmed = value.trim();
+  switch (field) {
+    case "name":
+      return trimmed ? "" : "Please enter your name.";
+    case "email":
+      if (!trimmed) return "Please enter your email.";
+      return EMAIL_PATTERN.test(trimmed) ? "" : "Please enter a valid email address.";
+    case "message":
+      return trimmed ? "" : "Please write a short message.";
+    default:
+      return "";
+  }
+};
+
 export function ContactForm({ onSuccess }: ContactFormProps) {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState<FormData>(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const field = e.target.name as FieldName;
+    const { value } = e.target;
+    setFormData((prev) => ({ ...prev, [field]: value }));
+
+    // Clear a field's error as soon as its value becomes valid
+    if (fieldErrors[field] && !validateField(field, value)) {
+      setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+    if (status === "error") setStatus("idle");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Check a field once the visitor leaves it, but only if they typed something
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const field = e.target.name as FieldName;
+    if (!e.target.value) return;
+    setFieldErrors((prev) => ({ ...prev, [field]: validateField(field, e.target.value) }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      setStatus("error");
-      setErrorMessage("Please fill in all required fields.");
+
+    const errors: Partial<Record<FieldName, string>> = {};
+    (Object.keys(formData) as FieldName[]).forEach((field) => {
+      const error = validateField(field, formData[field]);
+      if (error) errors[field] = error;
+    });
+    setFieldErrors(errors);
+
+    const firstInvalid = Object.keys(errors)[0];
+    if (firstInvalid) {
+      e.currentTarget.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
       return;
     }
 
@@ -48,7 +92,8 @@ export function ContactForm({ onSuccess }: ContactFormProps) {
       }
 
       setStatus("success");
-      setFormData({ name: "", email: "", subject: "", message: "" });
+      setFormData(EMPTY_FORM);
+      setFieldErrors({});
 
       if (onSuccess) {
         onSuccess();
@@ -63,106 +108,132 @@ export function ContactForm({ onSuccess }: ContactFormProps) {
     }
   };
 
-  return (
-    <form onSubmit={handleSubmit} className="contact-form">
-      {status === "success" && (
-        <div className="contact-alert success whitespace-nowrap overflow-hidden">
-          <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-          <span className="whitespace-nowrap text-[10.5px] min-[360px]:text-[11.5px] sm:text-xs md:text-sm tracking-tight">
-            Thank you! Your message has been sent successfully.
-          </span>
-        </div>
-      )}
+  // Ctrl/Cmd + Enter sends the message from the textarea
+  const handleMessageKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      e.currentTarget.form?.requestSubmit();
+    }
+  };
 
-      {status === "error" && (
-        <div className="contact-alert error">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+  const fieldProps = (field: FieldName) => ({
+    id: field,
+    name: field,
+    value: formData[field],
+    onChange: handleChange,
+    onBlur: handleBlur,
+    "aria-invalid": fieldErrors[field] ? true : undefined,
+    "aria-describedby": fieldErrors[field] ? `${field}-error` : undefined,
+  });
+
+  const renderFieldError = (field: FieldName) =>
+    fieldErrors[field] ? (
+      <p id={`${field}-error`} className="contact-field-error">
+        {fieldErrors[field]}
+      </p>
+    ) : null;
+
+  const isLoading = status === "loading";
+
+  return (
+    <form onSubmit={handleSubmit} className="contact-form" noValidate>
+      <div aria-live="polite">
+        {status === "success" && (
+          <div className="contact-alert success">
+            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            <span>Thank you! Your message has been sent. I&apos;ll get back to you soon.</span>
+          </div>
+        )}
+
+        {status === "error" && (
+          <div className="contact-alert error" role="alert">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+      </div>
 
       <div className="contact-form-grid">
         <div className="contact-field">
           <label htmlFor="name" className="contact-label">
-            Name <span className="text-black dark:text-white font-bold">*</span>
+            Name
           </label>
           <input
+            {...fieldProps("name")}
             type="text"
-            id="name"
-            name="name"
-            required
-            value={formData.name}
-            onChange={handleChange}
-            placeholder="Your Name"
+            autoComplete="name"
+            placeholder="Your name"
             className="contact-input"
           />
+          {renderFieldError("name")}
         </div>
 
         <div className="contact-field">
           <label htmlFor="email" className="contact-label">
-            Email <span className="text-black dark:text-white font-bold">*</span>
+            Email
           </label>
           <input
+            {...fieldProps("email")}
             type="email"
-            id="email"
-            name="email"
-            required
-            value={formData.email}
-            onChange={handleChange}
+            autoComplete="email"
+            inputMode="email"
             placeholder="your.email@example.com"
             className="contact-input"
           />
+          {renderFieldError("email")}
         </div>
       </div>
 
       <div className="contact-field">
         <label htmlFor="subject" className="contact-label">
-          Subject
+          Subject <span className="contact-label-optional">(optional)</span>
         </label>
         <input
+          {...fieldProps("subject")}
           type="text"
-          id="subject"
-          name="subject"
-          value={formData.subject}
-          onChange={handleChange}
-          placeholder="Project Collaboration / Inquiry"
+          placeholder="Project collaboration, question, or just saying hi"
           className="contact-input"
         />
       </div>
 
       <div className="contact-field">
         <label htmlFor="message" className="contact-label">
-          Message <span className="text-black dark:text-white font-bold">*</span>
+          Message
         </label>
         <textarea
-          id="message"
-          name="message"
-          required
-          rows={4}
-          value={formData.message}
-          onChange={handleChange}
+          {...fieldProps("message")}
+          rows={5}
+          maxLength={MESSAGE_MAX_LENGTH}
+          onKeyDown={handleMessageKeyDown}
           placeholder="How can I help you?"
           className="contact-input contact-textarea"
         />
+        <div className="contact-field-meta">
+          {renderFieldError("message")}
+          <span className="contact-char-count" aria-hidden="true">
+            {formData.message.length} / {MESSAGE_MAX_LENGTH}
+          </span>
+        </div>
       </div>
 
-      <button
-        type="submit"
-        disabled={status === "loading"}
-        className="contact-submit-btn"
-      >
-        {status === "loading" ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Sending...</span>
-          </>
-        ) : (
-          <>
-            <Send className="w-4 h-4" />
-            <span>Send Message</span>
-          </>
-        )}
-      </button>
+      <div className="contact-submit-row">
+        <button type="submit" disabled={isLoading} className="contact-submit-btn">
+          {isLoading ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Sending...</span>
+            </>
+          ) : (
+            <>
+              <Send className="w-3.5 h-3.5" />
+              <span>Send Message</span>
+            </>
+          )}
+        </button>
+        <span className="contact-submit-hint">
+          or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+        </span>
+      </div>
     </form>
   );
 }

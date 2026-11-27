@@ -13,11 +13,11 @@
 }
 
 .hero-subtitle {
-  @apply mt-2 text-3xl lg:text-4xl font-light dark:text-gray-300 text-black;
+  @apply mt-2 text-[1.75rem] lg:text-[2rem] font-light dark:text-gray-300 text-black;
 }
 
 .hero-description {
-  @apply mt-2 text-sm sm:text-base dark:text-gray-400 text-black max-w-lg mx-auto sm:px-0;
+  @apply mt-2 text-[0.8125rem] sm:text-[0.9375rem] dark:text-gray-400 text-black max-w-lg mx-auto sm:px-0;
 }
 
 .typing-word-ahmed {

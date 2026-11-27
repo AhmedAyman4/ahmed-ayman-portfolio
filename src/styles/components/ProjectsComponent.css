@@ -9,97 +9,34 @@
   @apply w-full max-w-[1400px] mx-auto relative;
 }
 
-.carousel-wrapper {
-  @apply relative overflow-hidden;
-  aspect-ratio: 16 / 9;
-  max-width: 64rem;
-  margin: 0 auto;
-}
-
-.carousel-slide {
-  @apply absolute inset-0 w-full;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Entering slides */
-.carousel-slide-enter.slide-enter-right {
-  animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.carousel-slide-enter.slide-enter-left {
-  animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-/* Exiting slides */
-.carousel-slide-exit.slide-exit-left {
-  animation: slideOutLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.carousel-slide-exit.slide-exit-right {
-  animation: slideOutRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slideInLeft {
-  from {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slideOutLeft {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-}
-
-@keyframes slideOutRight {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
-
 .carousel-item {
-  @apply relative rounded-2xl overflow-hidden max-w-5xl mx-auto shadow-2xl transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20;
+  @apply relative rounded-3xl overflow-hidden max-w-5xl mx-auto transition-shadow duration-500;
   aspect-ratio: 16 / 9;
   height: auto;
+  box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.3);
 }
 
-.carousel-border {
-  @apply absolute inset-0 rounded-2xl bg-gradient-to-r from-primary via-purple-500 to-blue-500 p-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-700;
+.carousel-item.is-active:hover {
+  box-shadow: 0 18px 44px -18px rgb(0 0 0 / 0.4);
 }
 
-.carousel-border-inner {
-  @apply h-full w-full rounded-2xl bg-black;
+/* Thin, soft outline drawn above the image */
+.carousel-item::after {
+  content: "";
+  @apply absolute inset-0 rounded-3xl pointer-events-none z-20 transition-[box-shadow] duration-500;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.carousel-item.is-active:hover::after {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
 }
 
 .carousel-nav-button {
-  @apply absolute top-1/2 -translate-y-1/2 z-40 bg-white/80 dark:bg-black/80 hover:bg-white/90 dark:hover:bg-black/90 border-none text-gray-800 dark:text-white h-10 w-10 opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 hover:scale-110;
+  @apply absolute top-1/2 -translate-y-1/2 z-40 h-9 w-9 shadow-sm backdrop-blur-md
+         bg-white/85 hover:bg-white dark:bg-black/55 dark:hover:bg-black/75
+         border border-black/5 dark:border-white/10 text-gray-800 dark:text-white
+         opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto
+         transition-[opacity,background-color] duration-300;
 }
 
 .carousel-nav-left {
@@ -119,7 +56,7 @@
 }
 
 .carousel-image-container {
-  @apply relative overflow-hidden rounded-2xl;
+  @apply relative overflow-hidden rounded-3xl;
   aspect-ratio: 16 / 9;
   height: auto;
 }
@@ -128,120 +65,145 @@
   @apply object-cover object-top w-full h-full;
 }
 
+/* Tone down bright screenshots so they don't glare in dark mode */
+.dark .carousel-image,
+.dark .project-card-image {
+  filter: brightness(0.8);
+}
+
+/* Dark only behind the text, so more of the screenshot stays visible */
 .carousel-overlay {
-  @apply absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/10 transition-all duration-500;
+  @apply absolute inset-0;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.85) 0%,
+    rgb(0 0 0 / 0.55) 28%,
+    rgb(0 0 0 / 0.15) 52%,
+    rgb(0 0 0 / 0) 70%
+  );
 }
 
 .carousel-content {
-  @apply absolute bottom-0 left-0 right-0 text-white flex flex-col items-start text-left p-4 md:p-6 pt-10 z-20;
+  @apply absolute bottom-0 left-0 right-0 text-white flex flex-col items-start text-left p-5 md:p-7 pt-10 z-10;
 }
 
+/* Text fades in and lifts slightly when its slide becomes active */
+.carousel-content > * {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-item.is-active .carousel-content > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.carousel-item.is-active .carousel-content > :nth-child(1) { transition-delay: 0.05s; }
+.carousel-item.is-active .carousel-content > :nth-child(2) { transition-delay: 0.1s; }
+.carousel-item.is-active .carousel-content > :nth-child(3) { transition-delay: 0.15s; }
+.carousel-item.is-active .carousel-content > :nth-child(4) { transition-delay: 0.2s; }
+
 .carousel-title {
-  @apply text-base md:text-xl lg:text-2xl font-bold mb-1.5 text-white tracking-tight leading-snug;
+  @apply text-lg md:text-xl lg:text-2xl font-semibold mb-1.5 text-white tracking-tight leading-snug;
 }
 
 .carousel-description {
-  @apply text-[11px] md:text-xs lg:text-sm text-gray-200/90 leading-relaxed max-w-2xl mb-3 md:mb-4 line-clamp-2 font-normal;
+  @apply text-sm text-white/75 leading-relaxed max-w-2xl mb-4 md:mb-5 line-clamp-2 font-normal;
 }
 
 .carousel-footer {
   @apply flex items-center justify-between w-full gap-3 mt-auto flex-nowrap;
 }
 
-.carousel-tech-marquee-wrapper {
-  @apply relative max-w-[45%] sm:max-w-[50%] md:max-w-[48%] min-w-0 overflow-hidden py-1;
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 8%,
-    black 92%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 8%,
-    black 92%,
-    transparent 100%
-  );
-}
-
-.carousel-tech-marquee-content {
-  @apply flex gap-2 w-max items-center;
-  animation: carousel-scroll-left 18s linear infinite;
-}
-
-.carousel-tech-marquee-content:hover {
-  animation-play-state: paused;
+.carousel-tech-list {
+  @apply flex flex-nowrap items-center gap-1.5 min-w-0 overflow-hidden;
 }
 
 .carousel-tech-badge {
-  @apply px-2.5 py-1 text-[10px] md:text-xs font-medium bg-white/10 backdrop-blur-md text-white/90 rounded-full border border-white/20 hover:bg-white/20 transition-all duration-300 whitespace-nowrap flex-shrink-0;
+  @apply px-2.5 py-1 text-[11px] font-medium text-white/80 rounded-full border border-white/15 bg-white/5 whitespace-nowrap flex-shrink-0;
 }
 
-@keyframes carousel-scroll-left {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-25%);
-  }
+.carousel-tech-more {
+  @apply text-white/60 cursor-default;
 }
 
 .carousel-links {
-  @apply flex items-center gap-2 md:gap-2.5 ml-auto flex-shrink-0 z-10;
+  @apply flex items-center gap-2 ml-auto flex-shrink-0 z-10;
 }
 
 .carousel-link {
-  @apply px-3.5 py-1.5 md:px-4 md:py-2 text-[11px] md:text-xs font-medium rounded-lg md:rounded-xl transition-all duration-300 flex items-center justify-center whitespace-nowrap;
+  @apply px-4 py-2 text-xs font-medium rounded-full transition-colors duration-300 flex items-center justify-center whitespace-nowrap;
 }
 
-.carousel-demo-link {
-  @apply bg-white/10 hover:bg-white/20 border border-white/25 text-white backdrop-blur-md hover:scale-[1.02] shadow-sm;
-}
-
+/* Primary action */
 .carousel-repo-link {
-  @apply bg-[#1d3861] hover:bg-[#254677] border border-blue-400/30 text-white backdrop-blur-md hover:scale-[1.02] shadow-sm;
+  @apply bg-white text-gray-900 hover:bg-white/85;
+}
+
+/* Secondary actions */
+.carousel-demo-link,
+.carousel-audio-link {
+  @apply bg-transparent text-white border border-white/30 hover:bg-white/10 hover:border-white/50;
 }
 
 .carousel-audio-link {
-  @apply bg-white/10 hover:bg-white/20 border border-white/25 text-white backdrop-blur-md hover:scale-[1.02] shadow-sm p-1.5 md:p-2 aspect-square cursor-pointer;
+  @apply p-2 aspect-square cursor-pointer;
 }
 
 .carousel-audio-link.carousel-audio-playing {
-  @apply bg-white/25 border-white/50 text-white shadow-md shadow-white/10;
+  @apply bg-white/15 border-white/60;
 }
 
 .carousel-indicators {
-  @apply flex justify-center gap-3 mt-8;
+  @apply flex justify-center items-center gap-2 mt-8;
 }
 
 .carousel-indicator {
-  @apply h-1.5 rounded-full transition-all duration-300;
+  @apply relative h-1 rounded-full overflow-hidden transition-all duration-300;
 }
 
 .carousel-indicator.active {
-  @apply w-8 bg-primary dark:bg-[#4de9d2];
+  @apply w-10 bg-gray-300 dark:bg-gray-700;
 }
 
 .carousel-indicator.inactive {
-  @apply w-4 bg-gray-300 dark:bg-gray-700 hover:bg-primary/50 dark:hover:bg-[#4de9d2]/50;
+  @apply w-4 bg-gray-300 dark:bg-gray-700 hover:bg-gray-400 dark:hover:bg-gray-600;
 }
 
-/* Animation delays */
-.tech-badge-0 {
-  animation-delay: 0ms;
-}
-.tech-badge-1 {
-  animation-delay: 100ms;
-}
-.tech-badge-2 {
-  animation-delay: 200ms;
+/* Full when autoplay is idle; fills from left to right while it counts down */
+.carousel-indicator-fill {
+  @apply absolute inset-0 rounded-full bg-primary dark:bg-[#4de9d2] origin-left;
 }
 
-/* Project Cards */
+.carousel-indicator-fill.is-running {
+  animation: carousel-progress linear forwards;
+}
+
+@keyframes carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Project Cards: same calm style as the carousel (thin outline, soft shadow, pill tags) */
 .project-card {
-  @apply relative h-full flex flex-col bg-white dark:bg-gray-900/70 overflow-hidden border-transparent rounded-3xl hover:border-primary/10 dark:hover:border-primary/20 hover:shadow-lg hover:shadow-primary/10 dark:hover:shadow-primary/20 transition-all duration-300 hover:scale-[1.01];
+  @apply relative h-full flex flex-col bg-white dark:bg-gray-900/70 overflow-hidden
+         transition-[box-shadow,border-color,background-color,transform] duration-200 ease-out
+         hover:border-black/10 dark:hover:border-white/15
+         hover:bg-gray-50 dark:hover:bg-gray-800/70
+         hover:-translate-y-1;
+}
+
+.project-card:hover {
+  box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.18);
+}
+
+.dark .project-card:hover {
+  box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.6);
 }
 
 .project-card-image-container {
@@ -249,51 +211,47 @@
 }
 
 .project-card-image {
-  @apply w-full h-full object-cover object-top transition-transform duration-500;
+  @apply w-full h-full object-cover object-top;
 }
 
 .project-card-image-overlay {
-  @apply absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60;
-}
-
-.project-card-header {
-  @apply flex items-start justify-between mb-4;
+  @apply absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent;
 }
 
 .project-folder-icon {
-  @apply h-5 w-5 text-blue-600 dark:text-[#4de9d2] group-hover:brightness-[1.1] group-hover:text-primary dark:group-hover:text-[#4de9d2] group-hover:scale-[1.1] transition-all duration-200;
+  @apply h-5 w-5 text-blue-600 dark:text-[#4de9d2];
 }
 
 .project-card-links {
-  @apply flex space-x-3;
+  @apply flex items-center gap-1 -mr-2;
 }
 
 .project-card-link {
-  @apply hover:brightness-[1.1] hover:scale-[1.1] hover:text-primary dark:hover:text-primary transition-all duration-200;
-}
-
-.project-card-link-icon {
-  @apply h-5 w-5 text-gray-700 dark:text-white;
-}
-
-.project-card-content {
-  @apply flex h-full flex-col;
+  @apply h-8 w-8 rounded-full inline-flex items-center justify-center
+         text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white
+         hover:bg-gray-100 dark:hover:bg-white/10 transition-colors duration-200;
 }
 
 .project-card-title {
-  @apply text-lg md:text-xl font-bold text-gray-900 dark:text-white;
+  @apply text-lg font-semibold tracking-tight leading-snug text-gray-900 dark:text-white;
 }
 
 .project-card-description {
-  @apply text-gray-500 dark:text-gray-400 text-sm leading-relaxed group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors;
+  @apply text-sm leading-relaxed text-gray-600 dark:text-gray-400;
 }
 
 .project-card-tech {
-  @apply flex flex-wrap gap-2;
+  @apply flex flex-wrap gap-1.5;
 }
 
 .project-card-tech-item {
-  @apply text-xs text-gray-500 dark:text-gray-400 font-medium group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors;
+  @apply px-2.5 py-1 text-[11px] font-medium rounded-full whitespace-nowrap
+         border border-gray-200 bg-gray-50 text-gray-600
+         dark:border-white/10 dark:bg-white/5 dark:text-gray-300;
+}
+
+.project-card-tech-more {
+  @apply text-gray-500 dark:text-gray-400 cursor-default;
 }
 
 /* Layout */
@@ -442,4 +400,19 @@
 .carousel-slide-inactive .carousel-item-inner-wrapper {
   transform: scale(0.88) translateX(0);
   opacity: 0;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .carousel-content > * {
+    transition: none;
+  }
+
+  .project-card:hover {
+    transform: none;
+  }
+
+  .carousel-indicator-fill.is-running {
+    animation: none;
+  }
 }

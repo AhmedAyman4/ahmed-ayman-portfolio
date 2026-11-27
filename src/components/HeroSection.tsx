@@ -69,8 +69,8 @@ export function HeroSection({ profileImage, introComplete = false }: HeroSection
         </p>
 
         <p className="hero-description">
-          Motivated individual passionate about AI and Data Science. Currently working in 
-          the Salesforce CRM domain and MuleSoft integrations while expanding expertise in 
+          Motivated individual passionate about AI and Data Science. Currently an Associate
+          Solutions Engineer at Arcsen, building Salesforce solutions and MuleSoft integrations while expanding expertise in 
           AI, automation, and data-driven solutions, continuously learning and staying up to date.
         </p>
 

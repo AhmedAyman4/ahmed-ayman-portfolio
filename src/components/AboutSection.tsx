@@ -114,10 +114,10 @@ export function AboutSection({ id = "about", className = "" }: AboutSectionProps
             <div className="bento-card card-lilac h-full p-3.5 sm:p-4 flex flex-col justify-between min-h-[135px] sm:min-h-[142px]">
               <div>
                 <h3 className="text-sm sm:text-base font-bold leading-snug tracking-tight">
-                  Associate Analyst @ Arcsen
+                  Associate Solutions Engineer @ Arcsen
                 </h3>
                 <p className="text-xs font-semibold opacity-80 mt-0.5">
-                  (Salesforce Dev)
+                  (Salesforce & MuleSoft)
                 </p>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-black/10 dark:border-white/10">

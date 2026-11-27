@@ -65,9 +65,9 @@ export function ContactSection() {
       {/* Description */}
       <FadeInSection>
         <p className="contact-description">
-          I'm eager to join a data-driven team where I can apply my passion for AI, machine learning, and problem-solving to create meaningful impact.
+          I build Salesforce solutions and MuleSoft integrations that connect systems and keep data moving, and I bring AI into the mix wherever it adds real value.
           <br />
-          Got a project in mind or looking to collaborate? Let's connect!
+          Got an integration challenge or a project in mind? Let's connect!
         </p>
       </FadeInSection>
 
