@@ -10,6 +10,7 @@ import FadeInSection from "@/components/FadeInSection";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
+import { playBookCallSound } from "@/lib/uiSounds";
 import "@/styles/components/ContactSection.css";
 
 export default function ContactPage() {
@@ -89,6 +90,7 @@ export default function ContactPage() {
                   data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'
                   className="booking-call-btn w-full sm:w-auto text-center justify-center"
                   type="button"
+                  onClick={playBookCallSound}
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Schedule a 30-min Call</span>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
+import { playThemeSwitchSound } from "@/lib/uiSounds";
 
 export function MobileModeToggle() {
   const { setTheme, theme } = useTheme();
@@ -20,7 +21,10 @@ export function MobileModeToggle() {
         Theme
       </span>
       <button
-        onClick={() => setTheme(isDark ? "light" : "dark")}
+        onClick={() => {
+          playThemeSwitchSound(!isDark);
+          setTheme(isDark ? "light" : "dark");
+        }}
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background ${
           isDark
             ? "bg-[#4de9d2]/80 focus:ring-[#4de9d2]/50"

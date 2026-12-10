@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { playSayHiSound } from "@/lib/uiSounds";
 import { useState, useEffect } from "react";
 import { Patrick_Hand } from "next/font/google";
 import Image, { StaticImageData } from "next/image";
@@ -33,7 +34,7 @@ export function HeroSection({ profileImage, introComplete = false }: HeroSection
     <section id="hero" className="hero-section">
       <FadeInSection className="relative z-10">
         <div className="profile-container relative mx-auto mb-4 w-[140px] h-[140px] md:w-[150px] md:h-[150px] group">
-          <Avatar className="absolute inset-0 w-full h-full p-[3px] bg-gradient-to-r from-[#4de9d2] via-blue-500 to-purple-600">
+          <Avatar className="absolute inset-0 w-full h-full p-[3px] bg-gradient-to-b from-slate-200 to-slate-400 dark:from-slate-500 dark:to-slate-700 shadow-[0_8px_24px_-10px_rgba(15,23,42,0.35)]">
             <div className="w-full h-full rounded-full bg-white dark:bg-gray-900 flex items-center justify-center overflow-hidden">
               <AvatarImage asChild src={typeof profileImage === 'string' ? profileImage : profileImage.src}>
                 <Image
@@ -81,7 +82,7 @@ export function HeroSection({ profileImage, introComplete = false }: HeroSection
         </div>
 
         <div className="mt-4 sm:mt-6">
-          <Link href="/contact" className="contact-button">
+          <Link href="/contact" className="contact-button" onClick={playSayHiSound}>
             <MdEmail className="contact-button-icon" />
             Say hi!
           </Link>

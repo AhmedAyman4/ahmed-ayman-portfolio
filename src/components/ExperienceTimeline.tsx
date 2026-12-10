@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import "@/styles/components/ExperienceTimeline.css";
 
 import { experiences, educations } from "@/lib/experienceData";
+import { playTabSwitchSound } from "@/lib/uiSounds";
 
 const ResumeButton = () => (
   <a
@@ -73,7 +74,11 @@ export function ExperienceTimeline() {
 
       <div className="max-w-5xl mx-auto px-2">
         <div className="max-w-4xl mx-auto">
-          <Tabs defaultValue="work" className="experience-main-tabs">
+          <Tabs
+            defaultValue="work"
+            className="experience-main-tabs"
+            onValueChange={(value) => playTabSwitchSound(value === "education")}
+          >
             <div className="experience-main-tabs-list-container">
               <TabsList className="experience-main-tabs-list">
                 <TabsTrigger value="work" className="experience-main-tab-trigger">

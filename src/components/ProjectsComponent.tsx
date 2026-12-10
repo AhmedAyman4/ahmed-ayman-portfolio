@@ -623,7 +623,11 @@ const ProjectsGrid = ({ projects }: { projects: Project[] }) => (
 export const ProjectsComponent = () => (
   <FadeInSection>
     <section id="projects" className="mb-16">
-      <SectionHeader label="Portfolio" title="Featured Projects" />
+      <SectionHeader
+        label="Portfolio"
+        title="Featured Projects"
+        avatar="/images/avatars/projects-point.svg"
+      />
       <ProjectsCarousel projects={spotlightProjects} />
       <ProjectsGrid projects={otherProjects.slice(0, 3)} />
       {otherProjects.length > 3 && (

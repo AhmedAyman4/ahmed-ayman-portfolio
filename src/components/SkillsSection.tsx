@@ -61,7 +61,11 @@ export function SkillsSection() {
   return (
     <div id="skills" className="skills-container">
       <FadeInSection>
-        <SectionHeader label="Technical Expertise" title="Skills" />
+        <SectionHeader
+          label="Technical Expertise"
+          title="Skills"
+          avatar="/images/avatars/skills-ok.svg"
+        />
       </FadeInSection>
       
       <div className="skills-marquee-group mt-12">

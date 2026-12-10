@@ -11,6 +11,7 @@ import { AiFillSafetyCertificate } from "react-icons/ai";
 // Component imports
 import { SectionHeader } from "@/components/SectionHeader";
 import FadeInSection from "@/components/FadeInSection";
+import { playBookCallSound } from "@/lib/uiSounds";
 
 // Styles
 import "@/styles/components/ContactSection.css";
@@ -50,12 +51,17 @@ export function ContactSection() {
   return (
     <div id="contact" className="contact-section">
       {/* Section Heading */}
-      <SectionHeader label="Get In Touch" title="Contact" className="mb-4" />
+      <SectionHeader
+        label="Get In Touch"
+        title="Contact"
+        className="mb-4"
+        avatar="/images/avatars/contact-wave.svg"
+      />
 
       {/* Primary Combined CTA Button linking to dedicated /contact page */}
       <FadeInSection>
         <div className="contact-actions-bar">
-          <Link href="/contact" className="contact-main-cta-btn">
+          <Link href="/contact" className="contact-main-cta-btn" onClick={playBookCallSound}>
             <CalendarDays className="w-4 h-4" />
             <span>Book a Call or Send Message</span>
           </Link>

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { playSendMessageSound } from "@/lib/uiSounds";
 
 interface ContactFormProps {
   onSuccess?: () => void;
@@ -75,6 +76,7 @@ export function ContactForm({ onSuccess }: ContactFormProps) {
       return;
     }
 
+    playSendMessageSound();
     setStatus("loading");
     setErrorMessage("");
 
