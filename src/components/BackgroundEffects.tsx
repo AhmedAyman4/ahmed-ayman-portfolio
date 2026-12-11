@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FishTank from "@/components/FishTank";
+import { useFishEnabled } from "@/lib/fishSetting";
 import "@/styles/components/BackgroundEffects.css";
 
 export default function BackgroundEffects() {
   const [mounted, setMounted] = useState(false);
+  const fishEnabled = useFishEnabled();
 
   useEffect(() => {
     setMounted(true);
@@ -31,6 +34,7 @@ export default function BackgroundEffects() {
         {/* Fallback for browsers that don't support video */}
         Your browser does not support the video tag.
       </video>
+      {fishEnabled && <FishTank />}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { Patrick_Hand } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
+import { FishToggle } from "@/components/FishToggle";
 import {
   Tooltip,
   TooltipContent,
@@ -282,7 +283,8 @@ const Navbar = ({ links }: { links: { href: string; label: string }[] }) => {
               <div className="hidden md:block">
                 <ResumeButton />
               </div>
-              <div className="navbar-theme-toggle">
+              <div className="navbar-theme-toggle flex items-center gap-1.5">
+                <FishToggle />
                 <ModeToggle />
               </div>
               {/* Mobile Menu Toggle Button */}

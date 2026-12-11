@@ -6,7 +6,7 @@
 }
 
 .navbar-wrapper {
-  @apply container max-w-5xl mx-auto px-3;
+  @apply container max-w-[68rem] mx-auto px-3;
 }
 
 /* Mobile: center the navbar */
@@ -144,7 +144,7 @@
 
 /* Resume button */
 .resume-button-desktop {
-  @apply flex px-3 py-1.5 rounded-full transition-all bg-gradient-to-r from-[#4de9d2] to-[#3dd1b5] hover:from-[#4de9d2]/90 hover:to-[#3dd1b5]/90 text-black font-medium shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:scale-105;
+  @apply flex px-2.5 py-1 rounded-full transition-all bg-gradient-to-r from-[#4de9d2] to-[#3dd1b5] hover:from-[#4de9d2]/90 hover:to-[#3dd1b5]/90 text-black font-medium shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:scale-105;
 }
 
 .resume-button-text {
@@ -152,7 +152,7 @@
 }
 
 .resume-button-text-desktop {
-  @apply text-sm font-medium flex items-center gap-1;
+  @apply text-[13px] font-medium flex items-center gap-1;
 }
 
 .resume-icon {
