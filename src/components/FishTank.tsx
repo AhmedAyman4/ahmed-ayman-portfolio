@@ -474,7 +474,9 @@ const DRAW: Record<Species, (ctx: Ctx, L: number, p: Palette, wag: number) => vo
   },
 };
 
-type FishMode = "swim" | "party";
+// arrive: swimming in from a side when the fish are turned on
+// leave: racing off to the nearest side when they're turned off
+type FishMode = "swim" | "party" | "arrive" | "leave";
 
 interface Fish {
   species: Species;
@@ -497,6 +499,10 @@ interface Fish {
   party: Party | null;
   slot: number; // position around the dance circle
   rushSpeed: number;
+  arriveX: number; // where on screen an arriving fish settles into normal swimming
+  arriveDelay: number; // seconds to wait before swimming in, so arrivals are staggered
+  leaveDir: 1 | -1;
+  leaveSpeed: number;
 }
 
 interface Party {
@@ -564,11 +570,25 @@ const makeFish = (species: Species, width: number, height: number, spreadAcross:
     party: null,
     slot: 0,
     rushSpeed: 0,
+    arriveX: 0,
+    arriveDelay: 0,
+    leaveDir: dir,
+    leaveSpeed: 0,
   };
 };
 
-export default function FishTank() {
+const ARRIVE_MAX_SPEED = 340; // px/s while swimming in
+const LEAVE_MAX_SPEED = 650; // px/s while racing off
+const LEAVE_ACCELERATION = 1100; // px/s² so fish speed up as they flee
+
+interface TankControls {
+  enter: () => void;
+  leave: () => void;
+}
+
+export default function FishTank({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const controlsRef = useRef<TankControls | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -589,14 +609,7 @@ export default function FishTank() {
     };
     resize();
 
-    // Cycle through the species in a shuffled order: every kind appears on large screens,
-    // and small screens (fewer animals) get a different random mix on each visit
-    const count = width < 768 ? 8 : 15;
-    const order = [...SPECIES].sort(() => Math.random() - 0.5);
-    const fishes: Fish[] = Array.from({ length: count }, (_, i) =>
-      makeFish(order[i % order.length], width, height, true)
-    ).sort((a, b) => a.size - b.size);
-
+    let fishes: Fish[] = [];
     const bubbles: Bubble[] = Array.from({ length: width < 768 ? 6 : 12 }, () => ({
       x: rand(0, width),
       y: rand(0, height),
@@ -604,11 +617,14 @@ export default function FishTank() {
       speed: rand(12, 30),
       phase: rand(0, Math.PI * 2),
     }));
-
     const notes: Note[] = [];
+
+    let isOn = false;
+    let bubbleAlpha = 0; // bubbles fade in and out with the fish
     let time = 0;
     let last = performance.now();
     let frameId = 0;
+    let running = false;
 
     // ---------- Dance party ----------
 
@@ -638,20 +654,24 @@ export default function FishTank() {
       party.members = friends.length + 1;
     };
 
+    // Switch a fish back to normal swimming from wherever it is, without a jump
+    const resumeSwimming = (f: Fish) => {
+      f.mode = "swim";
+      f.party = null;
+      f.baseY = clamp(f.y, height * 0.08, height * 0.92);
+      f.phase = -time * f.bobFreq;
+    };
+
     const endParty = (party: Party) => {
       for (const f of fishes) {
         if (f.party !== party) continue;
-        f.mode = "swim";
-        f.party = null;
         f.dir = Math.random() < 0.5 ? 1 : -1;
-        // Continue from where the dance left off without jumping
-        f.baseY = clamp(f.y, height * 0.08, height * 0.92);
-        f.phase = -time * f.bobFreq;
+        resumeSwimming(f);
       }
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (reduceMotion || event.button !== 0) return;
+      if (reduceMotion || !isOn || event.button !== 0) return;
       const target = event.target as Element | null;
       if (target?.closest?.(INTERACTIVE_SELECTOR)) return;
 
@@ -668,25 +688,106 @@ export default function FishTank() {
       if (hit) startParty(hit);
     };
 
+    // ---------- Turning on and off ----------
+
+    const createFishes = () => {
+      // Cycle through the species in a shuffled order: every kind appears on large screens,
+      // and small screens (fewer animals) get a different random mix each time
+      const count = width < 768 ? 8 : 15;
+      const order = [...SPECIES].sort(() => Math.random() - 0.5);
+      return Array.from({ length: count }, (_, i) =>
+        makeFish(order[i % order.length], width, height, false)
+      ).sort((a, b) => a.size - b.size);
+    };
+
+    const sendIn = (f: Fish, delay: number) => {
+      f.mode = "arrive";
+      f.party = null;
+      f.arriveX = rand(width * 0.08, width * 0.92);
+      f.arriveDelay = delay;
+      // Swim toward the settle spot, and keep that direction afterwards
+      f.dir = f.arriveX >= f.x ? 1 : -1;
+    };
+
+    const enter = () => {
+      isOn = true;
+      if (reduceMotion) {
+        fishes = createFishes();
+        fishes.forEach((f) => {
+          f.x = rand(width * 0.08, width * 0.92);
+          f.y = f.baseY;
+        });
+        bubbleAlpha = 1;
+        draw();
+        return;
+      }
+      // Fish still racing off turn around and come back; otherwise a new school swims in
+      const returning = fishes;
+      returning.forEach((f) => sendIn(f, rand(0, 0.3)));
+      // Top the school back up with new arrivals for any that already left
+      const newcomers = createFishes().slice(returning.length);
+      newcomers.forEach((f) => sendIn(f, rand(0, 1.1)));
+      fishes = [...returning, ...newcomers].sort((a, b) => a.size - b.size);
+      startLoop();
+    };
+
+    const leave = () => {
+      isOn = false;
+      if (reduceMotion) {
+        fishes = [];
+        notes.length = 0;
+        bubbleAlpha = 0;
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+      for (const f of fishes) {
+        f.mode = "leave";
+        f.party = null;
+        f.leaveDir = f.x < width / 2 ? -1 : 1;
+        f.leaveSpeed = Math.max(f.speed, 120);
+      }
+      startLoop();
+    };
+
     // ---------- Simulation ----------
 
     const update = (dt: number) => {
       time += dt;
+      bubbleAlpha = clamp(bubbleAlpha + (isOn ? dt : -dt * 1.5), 0, 1);
       const parties = new Set<Party>();
 
-      for (let i = 0; i < fishes.length; i++) {
+      for (let i = fishes.length - 1; i >= 0; i--) {
         const f = fishes[i];
         const prevX = f.x;
         const prevY = f.y;
+        const bob = Math.sin(time * f.bobFreq + f.phase) * f.bobAmp;
 
         if (f.mode === "swim") {
           f.x += f.dir * f.speed * dt;
-          f.y = f.baseY + Math.sin(time * f.bobFreq + f.phase) * f.bobAmp;
-
+          f.y = f.baseY + bob;
           const margin = f.size;
           // Once a fish leaves the screen, a new one of the same kind enters from a random side
           if ((f.dir === 1 && f.x > width + margin) || (f.dir === -1 && f.x < -margin)) {
             fishes[i] = makeFish(f.species, width, height, false);
+            continue;
+          }
+        } else if (f.mode === "arrive") {
+          if (f.arriveDelay > 0) {
+            f.arriveDelay -= dt;
+            continue;
+          }
+          // Fast at first, easing out as it reaches its spot
+          const dx = f.arriveX - f.x;
+          const step = Math.max(f.speed, Math.min(ARRIVE_MAX_SPEED, Math.abs(dx) * 2.4)) * dt;
+          f.x += Math.sign(dx) * Math.min(step, Math.abs(dx));
+          f.y += (f.baseY + bob - f.y) * Math.min(1, dt * 4);
+          if (Math.abs(f.arriveX - f.x) < 1) resumeSwimming(f);
+        } else if (f.mode === "leave") {
+          f.leaveSpeed = Math.min(LEAVE_MAX_SPEED, f.leaveSpeed + LEAVE_ACCELERATION * dt);
+          f.x += f.leaveDir * f.leaveSpeed * dt;
+          f.y += Math.sin(time * 6 + f.phase) * 20 * dt;
+          if (f.x < -f.size * 1.5 || f.x > width + f.size * 1.5) {
+            fishes.splice(i, 1);
             continue;
           }
         } else if (f.party) {
@@ -759,17 +860,22 @@ export default function FishTank() {
       ctx.clearRect(0, 0, width, height);
       const isDark = document.documentElement.classList.contains("dark");
 
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.35)" : "rgba(30, 100, 160, 0.3)";
-      for (const b of bubbles) {
-        ctx.beginPath();
-        ctx.arc(b.x + Math.sin(time * 1.5 + b.phase) * 4, b.y, b.r, 0, Math.PI * 2);
-        ctx.stroke();
+      if (bubbleAlpha > 0) {
+        ctx.globalAlpha = bubbleAlpha;
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.35)" : "rgba(30, 100, 160, 0.3)";
+        for (const b of bubbles) {
+          ctx.beginPath();
+          ctx.arc(b.x + Math.sin(time * 1.5 + b.phase) * 4, b.y, b.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
       }
 
       for (const f of fishes) {
-        // Dancing fish wag their tails twice as fast
-        const wagRate = f.mode === "party" ? f.wagSpeed * 2 : f.wagSpeed;
+        // Dancing and fleeing fish beat their tails faster
+        const fast = f.mode === "party" || f.mode === "leave";
+        const wagRate = fast ? f.wagSpeed * 2 : f.wagSpeed;
         ctx.save();
         ctx.translate(f.x, f.y);
         ctx.scale(f.facing, 1);
@@ -795,28 +901,46 @@ export default function FishTank() {
       last = now;
       update(dt);
       draw();
+      // Once everything has swum away and faded, stop animating entirely
+      if (!isOn && fishes.length === 0 && notes.length === 0 && bubbleAlpha === 0) {
+        running = false;
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+      frameId = requestAnimationFrame(frame);
+    };
+
+    const startLoop = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
       frameId = requestAnimationFrame(frame);
     };
 
     const onResize = () => {
       resize();
-      if (reduceMotion) draw();
+      if (reduceMotion && isOn) draw();
     };
     window.addEventListener("resize", onResize);
     window.addEventListener("pointerdown", onPointerDown);
 
-    if (reduceMotion) {
-      draw();
-    } else {
-      frameId = requestAnimationFrame(frame);
-    }
+    controlsRef.current = { enter, leave };
 
     return () => {
+      controlsRef.current = null;
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
+
+  // Swim in when turned on, race off when turned off
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    if (active) controls.enter();
+    else controls.leave();
+  }, [active]);
 
   return <canvas ref={canvasRef} className="fish-tank" aria-hidden="true" />;
 }

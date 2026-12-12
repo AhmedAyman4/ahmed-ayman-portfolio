@@ -34,7 +34,7 @@ export default function BackgroundEffects() {
         {/* Fallback for browsers that don't support video */}
         Your browser does not support the video tag.
       </video>
-      {fishEnabled && <FishTank />}
+      <FishTank active={fishEnabled} />
     </div>
   );
 }
