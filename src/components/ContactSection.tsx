@@ -55,7 +55,7 @@ export function ContactSection() {
         label="Get In Touch"
         title="Contact"
         className="mb-4"
-        avatar="/images/avatars/contact-wave.svg"
+        avatar="/images/avatars/notionists/sections/contact-wave.svg"
       />
 
       {/* Primary Combined CTA Button linking to dedicated /contact page */}

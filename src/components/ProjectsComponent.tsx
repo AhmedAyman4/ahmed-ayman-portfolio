@@ -626,7 +626,7 @@ export const ProjectsComponent = () => (
       <SectionHeader
         label="Portfolio"
         title="Featured Projects"
-        avatar="/images/avatars/projects-point.svg"
+        avatar="/images/avatars/notionists/sections/projects-point.svg"
       />
       <ProjectsCarousel projects={spotlightProjects} />
       <ProjectsGrid projects={otherProjects.slice(0, 3)} />

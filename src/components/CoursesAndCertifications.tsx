@@ -21,7 +21,7 @@ export function CoursesAndCertifications() {
         <SectionHeader
           label="Continuous Learning"
           title="Courses & Certifications"
-          avatar="/images/avatars/certificates-ok.svg"
+          avatar="/images/avatars/notionists/sections/certificates-ok.svg"
         />
       </FadeInSection>
 

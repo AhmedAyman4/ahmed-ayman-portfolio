@@ -94,7 +94,7 @@ export function ExperienceTimeline() {
               {/* Peeking Avatar Graphic on top of the Card */}
               <div className="experience-card-avatar pointer-events-none select-none" aria-hidden="true">
                 <Image
-                  src="/images/avatars/4.avif"
+                  src="/images/avatars/personal/avatar-4.avif"
                   alt="Experience Avatar"
                   width={120}
                   height={120}

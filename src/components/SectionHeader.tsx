@@ -8,7 +8,7 @@ interface SectionHeaderProps {
   title: string;
   subtitle?: string;
   className?: string;
-  /** Optional decorative avatar shown above the label, e.g. "/images/avatars/skills-ok.svg" */
+  /** Optional decorative avatar shown above the label, e.g. "/images/avatars/notionists/sections/skills-ok.svg" */
   avatar?: string;
 }
 

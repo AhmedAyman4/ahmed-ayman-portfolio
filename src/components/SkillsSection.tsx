@@ -64,7 +64,7 @@ export function SkillsSection() {
         <SectionHeader
           label="Technical Expertise"
           title="Skills"
-          avatar="/images/avatars/skills-ok.svg"
+          avatar="/images/avatars/notionists/sections/skills-ok.svg"
         />
       </FadeInSection>
       

@@ -98,7 +98,7 @@ export function AboutSection({ id = "about", className = "" }: AboutSectionProps
                 
                 <div className="relative w-full h-full">
                   <Image
-                    src="/images/avatars/5.avif"
+                    src="/images/avatars/personal/avatar-5.avif"
                     alt="Ahmed Ayman"
                     fill
                     sizes="(max-width: 640px) 120px, (max-width: 1024px) 180px, 200px"
@@ -246,7 +246,7 @@ export function AboutSection({ id = "about", className = "" }: AboutSectionProps
               {/* Bottom Right Avatar */}
               <div className="absolute right-1 sm:right-3 -bottom-1 w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 pointer-events-none">
                 <Image
-                  src="/images/avatars/3.avif"
+                  src="/images/avatars/personal/avatar-3.avif"
                   alt="Constantly Learning Avatar"
                   fill
                   sizes="(max-width: 640px) 100px, 140px"

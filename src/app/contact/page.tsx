@@ -41,7 +41,7 @@ export default function ContactPage() {
             <div className="flex flex-col items-center justify-center gap-1 text-center mb-6 sm:mb-8">
               <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-xl">
                 <Image
-                  src="/images/avatars/1.avif"
+                  src="/images/avatars/personal/avatar-1.avif"
                   alt="Ahmed Ayman"
                   fill
                   className="object-cover"
